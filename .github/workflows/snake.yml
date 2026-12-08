@@ -1,0 +1,29 @@
+name: Generate Snake
+
+# 每天生成一次贡献小蛇（Platane/snk），推到 output 分支供 README 引用。
+# 也在每次推 main 时跑一次，首推后很快就能看到蛇。
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Platane/snk@v3
+        with:
+          github_user_name: injt-qy
+          outputs: |
+            dist/github-snake.svg
+            dist/github-snake-dark.svg?palette=github-dark
+            dist/ocean.gif?color_snake=orange&color_dots=#bfd8f3,#8dbdff,#64a1f4,#4b8cde,#1877f2
+      - uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
